@@ -1,0 +1,28 @@
+<section class="page login">
+  <div class="intro">
+    <h1>Envíos de última milla, de la bodega a la puerta</h1>
+    <p>
+      Crea envíos, avánzalos hasta la entrega, consulta los servicios disponibles y revisa la
+      actividad del sistema.
+    </p>
+
+    @if (!configured) {
+      <div class="notice notice-warn" role="alert">
+        <p><strong>Falta configurar el inicio de sesión.</strong></p>
+        <p>
+          Edita <code>src/environments/environment.ts</code> con el tenantId y el clientId de tu App
+          Registration, y reinicia <code>ng serve</code>. Los pasos están en el README.
+        </p>
+      </div>
+    }
+
+    <button type="button" class="btn btn-primary" (click)="auth.login()" [disabled]="!configured">
+      Iniciar sesión con Microsoft
+    </button>
+  </div>
+
+  <figure class="route">
+    <app-route-line status="EN_RUTA" size="large" />
+    <figcaption>Cada envío avanza por cuatro etapas: recibido, aceptado, en ruta y entregado.</figcaption>
+  </figure>
+</section>

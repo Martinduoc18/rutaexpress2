@@ -1,0 +1,5 @@
+# Perfil de pruebas: no requiere Kafka real
+spring:
+  kafka:
+    listener:
+      auto-startup: false

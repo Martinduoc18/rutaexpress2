@@ -1,0 +1,32 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: ms-rutaexpress-analytics
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092,localhost:9093,localhost:9094}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://login.microsoftonline.com/${AZURE_TENANT_ID:TENANT_ID}/v2.0
+
+# ---- Kafka: único lugar donde se definen tópicos, groups y parámetros del cliente ----
+app:
+  kafka:
+    topics:
+      shipments-events: rutaexpress.shipments.events   # 3 particiones -> hasta 3 consumidores activos
+      catalog-events: rutaexpress.catalog.events       # 2 particiones, compactado
+    groups:
+      analytics: analytics-group         # todas las instancias de analytics comparten este group
+      dlt: analytics-dlt-group           # lee los tópicos .DLT solo para registrarlos en logs
+    consumer:
+      max-poll-records: 50
+      session-timeout-ms: 15000
+      shipments-concurrency: 3           # una hebra por partición del tópico de envíos
+      catalog-concurrency: 2             # una hebra por partición del tópico de catálogo
+    retry:
+      max-attempts: 3                    # reintentos antes de enviar a la DLT
+      initial-interval-ms: 1000
+      multiplier: 2.0                    # 1s, 2s, 4s

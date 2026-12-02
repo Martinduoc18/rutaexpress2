@@ -1,0 +1,87 @@
+# Arquitectura Kafka: 1 Zookeeper + 3 brokers (permite replication-factor 3 y min.insync.replicas 2).
+#   Brokers desde tu PC: localhost:9092, localhost:9093, localhost:9094
+#   Levantar:  docker compose -f docker-compose.kafka.yml up -d
+#   Luego Kafka-UI:  docker compose -f docker-compose.kafka-ui.yml up -d
+name: rutaexpress-kafka
+
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.3
+    container_name: rutaexpress-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    networks: [kafka-net]
+
+  kafka-1:
+    image: confluentinc/cp-kafka:7.5.3
+    container_name: rutaexpress-kafka-1
+    depends_on: [zookeeper]
+    ports:
+      - "9092:9092"                      # listener EXTERNAL: para los microservicios que corren en tu PC
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      # INTERNAL: tráfico entre brokers y Kafka-UI dentro de Docker | EXTERNAL: tu PC (localhost)
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-1:29092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"   # los tópicos los crea ms-rutaexpress-kafkaadmin
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    networks: [kafka-net]
+
+  kafka-2:
+    image: confluentinc/cp-kafka:7.5.3
+    container_name: rutaexpress-kafka-2
+    depends_on: [zookeeper]
+    ports:
+      - "9093:9093"                      # listener EXTERNAL: para los microservicios que corren en tu PC
+    environment:
+      KAFKA_BROKER_ID: 2
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      # INTERNAL: tráfico entre brokers y Kafka-UI dentro de Docker | EXTERNAL: tu PC (localhost)
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-2:29092,EXTERNAL://localhost:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"   # los tópicos los crea ms-rutaexpress-kafkaadmin
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    networks: [kafka-net]
+
+  kafka-3:
+    image: confluentinc/cp-kafka:7.5.3
+    container_name: rutaexpress-kafka-3
+    depends_on: [zookeeper]
+    ports:
+      - "9094:9094"                      # listener EXTERNAL: para los microservicios que corren en tu PC
+    environment:
+      KAFKA_BROKER_ID: 3
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      # INTERNAL: tráfico entre brokers y Kafka-UI dentro de Docker | EXTERNAL: tu PC (localhost)
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9094
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka-3:29092,EXTERNAL://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"   # los tópicos los crea ms-rutaexpress-kafkaadmin
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+      KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    networks: [kafka-net]
+
+networks:
+  kafka-net:
+    name: rutaexpress-kafka-net

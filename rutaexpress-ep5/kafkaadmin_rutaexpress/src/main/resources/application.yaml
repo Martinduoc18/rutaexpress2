@@ -1,0 +1,55 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: ms-rutaexpress-kafkaadmin
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092,localhost:9093,localhost:9094}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://login.microsoftonline.com/${AZURE_TENANT_ID:TENANT_ID}/v2.0
+
+app:
+  admin:
+    timeout-ms: 10000                  # tiempo máximo de espera por operación contra el clúster
+    create-topics-on-startup: true     # crea (idempotente) los tópicos definidos abajo al arrancar
+    reserved-prefixes:                 # tópicos internos de Kafka: no se pueden crear, modificar ni borrar
+      - "__"
+      - "_confluent"
+    # ---- Definición de los tópicos del sistema: particiones, réplicas, retención y cleanup policy ----
+    # ¡Las claves con punto van entre corchetes! (si no, Spring las parte y se pierde la config)
+    topics:
+      # Eventos de envío (analítica). 3 particiones = hasta 3 consumidores en paralelo por group.
+      # cleanup.policy=delete: cada evento es un hecho histórico; se borra por antigüedad (7 días).
+      - name: rutaexpress.shipments.events
+        partitions: 3
+        replication-factor: 3
+        configs:
+          "[cleanup.policy]": delete
+          "[retention.ms]": "604800000"          # 7 días
+          "[min.insync.replicas]": "2"           # con acks=all tolera caer 1 broker sin perder escrituras
+      # Eventos de catálogo. compact: se conserva el último evento por key (itemId), además borra tras 30 días.
+      - name: rutaexpress.catalog.events
+        partitions: 2
+        replication-factor: 3
+        configs:
+          "[cleanup.policy]": "compact,delete"
+          "[retention.ms]": "2592000000"         # 30 días
+          "[min.cleanable.dirty.ratio]": "0.5"
+          "[min.insync.replicas]": "2"
+      # Dead Letter Topics: mensajes que fallaron tras los reintentos o no se pudieron deserializar
+      - name: rutaexpress.shipments.events.DLT
+        partitions: 1
+        replication-factor: 3
+        configs:
+          "[cleanup.policy]": delete
+          "[retention.ms]": "1209600000"         # 14 días para poder revisarlos
+      - name: rutaexpress.catalog.events.DLT
+        partitions: 1
+        replication-factor: 3
+        configs:
+          "[cleanup.policy]": delete
+          "[retention.ms]": "1209600000"

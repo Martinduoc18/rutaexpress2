@@ -1,0 +1,4 @@
+# Perfil de pruebas: no requiere Kafka real
+app:
+  admin:
+    create-topics-on-startup: false

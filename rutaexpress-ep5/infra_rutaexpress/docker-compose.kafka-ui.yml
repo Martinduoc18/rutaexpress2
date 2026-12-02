@@ -1,0 +1,22 @@
+# Kafka-UI: administración visual de brokers, tópicos, consumer groups y mensajes.
+#   Panel: http://localhost:8090   (el 8080 lo usa el BFF)
+#   Requiere que docker-compose.kafka.yml esté levantado (comparte su red).
+name: rutaexpress-kafka-ui
+
+services:
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: rutaexpress-kafka-ui
+    ports:
+      - "8090:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: rutaexpress
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka-1:29092,kafka-2:29092,kafka-3:29092
+      KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
+      DYNAMIC_CONFIG_ENABLED: "true"
+    networks: [kafka-net]
+
+networks:
+  kafka-net:
+    external: true
+    name: rutaexpress-kafka-net

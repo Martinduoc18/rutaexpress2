@@ -1,0 +1,142 @@
+<div class="page">
+  <header class="page-head">
+    <h1>Envíos</h1>
+    <p>Registra un envío y avánzalo etapa por etapa hasta la entrega.</p>
+  </header>
+
+  <div class="layout">
+    <div class="side">
+      <form class="panel" [formGroup]="form" (ngSubmit)="create()" novalidate aria-labelledby="form-title">
+        <h2 id="form-title">Nuevo envío</h2>
+
+        <div class="field" [class.invalid]="invalid('senderEmail')">
+          <label for="senderEmail">Correo del remitente</label>
+          <input
+            id="senderEmail"
+            type="email"
+            formControlName="senderEmail"
+            autocomplete="email"
+            [attr.aria-invalid]="invalid('senderEmail')"
+            aria-describedby="senderEmail-error"
+          />
+          @if (invalid('senderEmail')) {
+            <span id="senderEmail-error" class="error">Ingresa un correo válido, por ejemplo nombre&#64;empresa.cl.</span>
+          }
+        </div>
+
+        <div class="field" [class.invalid]="invalid('recipientAddress')">
+          <label for="recipientAddress">Dirección de entrega</label>
+          <textarea
+            id="recipientAddress"
+            formControlName="recipientAddress"
+            rows="3"
+            [attr.aria-invalid]="invalid('recipientAddress')"
+            aria-describedby="recipientAddress-error"
+          ></textarea>
+          @if (invalid('recipientAddress')) {
+            <span id="recipientAddress-error" class="error">Escribe la dirección completa (calle, número y comuna).</span>
+          }
+        </div>
+
+        <div class="field" [class.invalid]="invalid('weightKg')">
+          <label for="weightKg">Peso (kg)</label>
+          <input
+            id="weightKg"
+            type="number"
+            inputmode="decimal"
+            min="0.1"
+            step="0.1"
+            formControlName="weightKg"
+            [attr.aria-invalid]="invalid('weightKg')"
+            aria-describedby="weightKg-error"
+          />
+          @if (invalid('weightKg')) {
+            <span id="weightKg-error" class="error">El peso debe ser de al menos 0,1 kg.</span>
+          }
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Creando envío…' : 'Crear envío' }}
+          </button>
+        </div>
+      </form>
+
+      <div class="messages" aria-live="polite">
+        @if (formError()) {
+          <div class="notice notice-error" role="alert"><p>{{ formError() }}</p></div>
+        }
+        @if (created(); as c) {
+          <div class="notice" role="status">
+            <p><strong>Envío <span class="num">{{ c.trackingNumber }}</span> creado.</strong></p>
+            <p>El ticket de bodega y la etiqueta se generan en segundo plano.</p>
+          </div>
+        }
+      </div>
+    </div>
+
+    <section aria-labelledby="list-title">
+      <div class="list-head">
+        <h2 id="list-title">Envíos registrados</h2>
+        <div class="list-tools">
+          <span><span class="num">{{ shipments().length }}</span> en total</span>
+          <button type="button" class="btn btn-secondary btn-small" (click)="load()" [disabled]="loading()">Actualizar</button>
+        </div>
+      </div>
+
+      @if (loadError()) {
+        <div class="notice notice-error" role="alert"><p>{{ loadError() }}</p></div>
+      }
+
+      @if (loading() && shipments().length === 0) {
+        <p class="empty" role="status">Cargando envíos…</p>
+      } @else if (shipments().length > 0) {
+        <ul class="board">
+          @for (s of sorted(); track s.id) {
+            <li class="row">
+              <div class="row-head">
+                <h3 class="tracking num">{{ s.trackingNumber }}</h3>
+                @if (s.createdAt) {
+                  <time class="num" [attr.datetime]="s.createdAt">{{ s.createdAt | date: 'd MMM y, HH:mm' }}</time>
+                }
+              </div>
+
+              <dl class="meta">
+                <div>
+                  <dt>Destino</dt>
+                  <dd>{{ s.recipientAddress }}</dd>
+                </div>
+                <div>
+                  <dt>Remitente</dt>
+                  <dd>{{ s.senderEmail }}</dd>
+                </div>
+                <div>
+                  <dt>Peso</dt>
+                  <dd class="num">{{ s.weightKg | number: '1.0-2' }} kg</dd>
+                </div>
+              </dl>
+
+              <app-route-line [status]="s.status" />
+
+              <div class="row-actions">
+                @if (nextStep(s); as step) {
+                  <button type="button" class="btn btn-primary btn-small" (click)="advance(s)" [disabled]="advancing() === s.id">
+                    {{ advancing() === s.id ? 'Guardando…' : step.action }}
+                  </button>
+                } @else if (isDelivered(s)) {
+                  <span class="delivered">Entrega confirmada</span>
+                }
+              </div>
+
+              @if (rowError()?.id === s.id) {
+                <div class="notice notice-error" role="alert"><p>{{ rowError()?.message }}</p></div>
+              }
+            </li>
+          }
+        </ul>
+      } @else if (!loadError()) {
+        <p class="empty">Todavía no hay envíos. Crea el primero con el formulario.</p>
+      }
+    </section>
+  </div>
+</div>

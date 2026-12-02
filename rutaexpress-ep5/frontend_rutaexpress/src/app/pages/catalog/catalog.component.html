@@ -1,0 +1,130 @@
+<div class="page">
+  <header class="page-head">
+    <h1>Catálogo</h1>
+    <p>Servicios de envío disponibles, con su precio base y la capacidad que queda.</p>
+  </header>
+
+  <div class="layout">
+    <div class="side">
+      <form class="panel" [formGroup]="form" (ngSubmit)="create()" novalidate aria-labelledby="form-title">
+        <h2 id="form-title">Nuevo servicio</h2>
+
+        <div class="field" [class.invalid]="invalid('serviceName')">
+          <label for="serviceName">Nombre del servicio</label>
+          <input
+            id="serviceName"
+            type="text"
+            formControlName="serviceName"
+            [attr.aria-invalid]="invalid('serviceName')"
+            aria-describedby="serviceName-error"
+          />
+          @if (invalid('serviceName')) {
+            <span id="serviceName-error" class="error">Escribe un nombre de al menos 3 letras, por ejemplo Express 24 h.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="description">Descripción</label>
+          <textarea id="description" formControlName="description" rows="3"></textarea>
+          <span class="hint">Opcional. Aparece en la lista de servicios.</span>
+        </div>
+
+        <div class="field" [class.invalid]="invalid('basePrice')">
+          <label for="basePrice">Precio base (CLP)</label>
+          <input
+            id="basePrice"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            step="1"
+            formControlName="basePrice"
+            [attr.aria-invalid]="invalid('basePrice')"
+            aria-describedby="basePrice-error"
+          />
+          @if (invalid('basePrice')) {
+            <span id="basePrice-error" class="error">Ingresa un precio igual o mayor que 0.</span>
+          }
+        </div>
+
+        <div class="field" [class.invalid]="invalid('availableCapacity')">
+          <label for="availableCapacity">Capacidad disponible</label>
+          <input
+            id="availableCapacity"
+            type="number"
+            inputmode="numeric"
+            min="0"
+            step="1"
+            formControlName="availableCapacity"
+            [attr.aria-invalid]="invalid('availableCapacity')"
+            aria-describedby="availableCapacity-error"
+          />
+          @if (invalid('availableCapacity')) {
+            <span id="availableCapacity-error" class="error">Ingresa un número entero igual o mayor que 0.</span>
+          }
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="saving()">
+            {{ saving() ? 'Creando servicio…' : 'Crear servicio' }}
+          </button>
+        </div>
+      </form>
+
+      <div class="messages" aria-live="polite">
+        @if (formError()) {
+          <div class="notice notice-error" role="alert"><p>{{ formError() }}</p></div>
+        }
+        @if (created(); as c) {
+          <div class="notice" role="status">
+            <p><strong>Servicio «{{ c.serviceName }}» creado.</strong></p>
+            <p>Se registró también en la analítica.</p>
+          </div>
+        }
+      </div>
+    </div>
+
+    <section aria-labelledby="list-title">
+      <div class="list-head">
+        <h2 id="list-title">Servicios activos</h2>
+        <button type="button" class="btn btn-secondary btn-small" (click)="load()" [disabled]="loading()">Actualizar</button>
+      </div>
+
+      @if (loadError()) {
+        <div class="notice notice-error" role="alert"><p>{{ loadError() }}</p></div>
+      }
+
+      @if (loading() && items().length === 0) {
+        <p class="empty" role="status">Cargando catálogo…</p>
+      } @else if (items().length > 0) {
+        <div class="table-wrap">
+          <table>
+            <caption class="sr-only">Servicios activos del catálogo</caption>
+            <thead>
+              <tr>
+                <th scope="col">Servicio</th>
+                <th scope="col" class="right">Precio base</th>
+                <th scope="col" class="right">Capacidad</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of items(); track item.id) {
+                <tr>
+                  <th scope="row">
+                    <span class="service">{{ item.serviceName }}</span>
+                    @if (item.description) {
+                      <span class="desc">{{ item.description }}</span>
+                    }
+                  </th>
+                  <td class="right num">{{ item.basePrice | currency: 'CLP' : 'symbol-narrow' : '1.0-0' }}</td>
+                  <td class="right num">{{ item.availableCapacity }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else if (!loadError()) {
+        <p class="empty">Aún no hay servicios en el catálogo. Crea el primero con el formulario.</p>
+      }
+    </section>
+  </div>
+</div>

@@ -1,0 +1,75 @@
+<div class="page">
+  <header class="page-head">
+    <h1>Analítica</h1>
+    <p>
+      Resumen calculado con los eventos que los microservicios publican en Kafka. Se actualiza cada
+      5 segundos.
+    </p>
+  </header>
+
+  @if (error()) {
+    <div class="notice notice-error" role="alert"><p>{{ error() }}</p></div>
+  }
+
+  @if (summary(); as s) {
+    <div class="grid">
+      <section class="panel" aria-labelledby="envios-title">
+        <h2 id="envios-title">Envíos</h2>
+        <dl class="facts">
+          <div>
+            <dt>Envíos creados</dt>
+            <dd class="num">{{ s.shipmentsCreated }}</dd>
+          </div>
+          <div>
+            <dt>Eventos de envío procesados</dt>
+            <dd class="num">{{ s.shipmentEventsProcessed }}</dd>
+          </div>
+        </dl>
+
+        <h3>Cambios de estado</h3>
+        @if (bars().length === 0) {
+          <p class="empty-inline">Aún no hay cambios de estado. Avanza un envío desde la sección Envíos.</p>
+        } @else {
+          <ul class="bars">
+            @for (b of bars(); track b.code) {
+              <li>
+                <span class="bar-label">{{ b.label }}</span>
+                <span class="bar-track" aria-hidden="true"><span class="bar-fill" [style.width.%]="b.pct"></span></span>
+                <span class="bar-count num">{{ b.count }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="panel" aria-labelledby="catalogo-title">
+        <h2 id="catalogo-title">Catálogo</h2>
+        <dl class="facts">
+          <div>
+            <dt>Servicios registrados</dt>
+            <dd class="num">{{ s.catalogItemsRegistered }}</dd>
+          </div>
+          <div>
+            <dt>Precio base promedio</dt>
+            <dd class="num">{{ s.averageBasePrice | currency: 'CLP' : 'symbol-narrow' : '1.0-0' }}</dd>
+          </div>
+          <div>
+            <dt>Capacidad disponible total</dt>
+            <dd class="num">{{ s.totalAvailableCapacity }}</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+
+    <div class="footer-row">
+      <p class="num">Actualizado a las {{ updatedAt() | date: 'HH:mm:ss' }}</p>
+      <button type="button" class="btn btn-secondary btn-small" (click)="refresh()">Actualizar ahora</button>
+    </div>
+  } @else if (loading()) {
+    <p class="empty" role="status">Cargando analítica…</p>
+  } @else {
+    <div class="footer-row">
+      <button type="button" class="btn btn-secondary btn-small" (click)="refresh()">Reintentar</button>
+    </div>
+  }
+</div>

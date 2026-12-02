@@ -1,0 +1,19 @@
+# Dependencias y compilados (solo se sube el código fuente)
+node_modules/
+dist/
+.angular/
+out-tsc/
+coverage/
+
+# Editores y sistema
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Logs y entorno local
+npm-debug.log*
+yarn-error.log
+*.log
+.env
